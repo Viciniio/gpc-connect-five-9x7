@@ -175,9 +175,7 @@ def main():
                     f"{m['engine']}@{m['ply']}={m['move']}[{m['response']}]" 
                     for m in game["move_details"][:12]
                 )
-                print(f"TRACE {budget}ms pair {pair}: {trace}", flush=True); # keep result trace in the run log
-
-                )
+                print(f"TRACE {budget}ms pair {pair}: {trace}", flush=True)
         wins = sum(g["result"] == "new" for g in games)
         draws = sum(g["result"] == "draw" for g in games)
         losses = sum(g["result"] == "old" for g in games)
