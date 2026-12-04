@@ -22,7 +22,7 @@ DIRECTIONS = ((1, 0), (0, 1), (1, 1), (1, -1))
 class Engine:
     def __init__(self, binary, book):
         env = os.environ.copy()
-        env["C5_THREADS"] = "1"
+        env["C5_THREADS"] = "4"
         env["C5_TT_MB"] = "16"
         self.proc = subprocess.Popen(
             [str(binary)], cwd=ROOT, env=env, stdin=subprocess.PIPE,
@@ -100,6 +100,7 @@ def play_game(budget_ms, pair_number, opening, new_starts, binaries):
     detail = None
     winner = None
     error_engine = None
+    move_details = []
     try:
         for kind in ("new", "old"):
             engines[kind] = Engine(binaries[kind]["binary"], binaries[kind]["book"])
@@ -113,6 +114,7 @@ def play_game(budget_ms, pair_number, opening, new_starts, binaries):
                 detail = f"{type(exc).__name__}: {exc}"
                 winner = assignment[player ^ 1]
                 break
+            move_details.append({"ply": len(moves), "engine": kind, "player": player, "move": col, "response": detail})
             if not 0 <= col < 9 or len(columns[col]) >= 7:
                 error_engine = kind
                 detail = f"illegal column {col}: {detail}"
@@ -128,7 +130,7 @@ def play_game(budget_ms, pair_number, opening, new_starts, binaries):
             "budget_ms": budget_ms, "pair": pair_number, "opening": list(opening),
             "new_starts": new_starts, "result": outcome, "winner": winner,
             "plies": len(moves), "moves": moves, "error_engine": error_engine,
-            "detail": detail,
+            "detail": detail, "move_details": move_details,
         }
     finally:
         for engine in engines.values():
@@ -168,6 +170,13 @@ def main():
                     f"new={side}, result={game['result']}, plies={game['plies']}, "
                     f"moves={','.join(map(str, game['moves']))}",
                     flush=True,
+                )
+                trace = ";".join(
+                    f"{m['engine']}@{m['ply']}={m['move']}[{m['response']}]" 
+                    for m in game["move_details"][:12]
+                )
+                print(f"TRACE {budget}ms pair {pair}: {trace}", flush=True); # keep result trace in the run log
+
                 )
         wins = sum(g["result"] == "new" for g in games)
         draws = sum(g["result"] == "draw" for g in games)
