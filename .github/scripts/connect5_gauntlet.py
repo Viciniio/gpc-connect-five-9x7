@@ -23,7 +23,7 @@ class Engine:
     def __init__(self, binary, book):
         env = os.environ.copy()
         env["C5_THREADS"] = "4"
-        env["C5_TT_MB"] = "16"
+        env["C5_TT_MB"] = "64"
         self.proc = subprocess.Popen(
             [str(binary)], cwd=ROOT, env=env, stdin=subprocess.PIPE,
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1
