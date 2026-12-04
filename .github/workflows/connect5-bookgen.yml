@@ -6,6 +6,7 @@ on:
       - codex/connect5-16-wins
     paths:
       - ".github/workflows/connect5-bookgen.yml"
+      - ".github/scripts/deepen_losing_replies.py"
 
 permissions:
   contents: write
