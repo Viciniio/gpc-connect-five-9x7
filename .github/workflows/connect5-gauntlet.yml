@@ -1,0 +1,40 @@
+name: Connect-5 paired gauntlet
+
+on:
+  push:
+    branches:
+      - codex/connect5-16-wins
+    paths:
+      - ".github/workflows/connect5-gauntlet.yml"
+      - ".github/scripts/connect5_gauntlet.py"
+      - "five-in-gravity-dec-3-2026-3-17-49-pm/engine/**"
+      - "five-in-gravity-nov-28-2026-7-08-56-pm/engine/**"
+
+permissions:
+  contents: read
+
+jobs:
+  paired-gauntlet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile only the two uploaded engine versions
+        run: |
+          mkdir -p .gauntlet-build
+          g++ -O3 -DNDEBUG -std=c++17 -pthread five-in-gravity-dec-3-2026-3-17-49-pm/engine/connect5_engine.cpp -o .gauntlet-build/connect5-new
+          g++ -O3 -DNDEBUG -std=c++17 -pthread five-in-gravity-nov-28-2026-7-08-56-pm/engine/connect5_engine.cpp -o .gauntlet-build/connect5-old
+      - name: Check both engine rule and tactics suites
+        run: |
+          C5_THREADS=1 .gauntlet-build/connect5-new --selftest
+          C5_THREADS=1 .gauntlet-build/connect5-old --selftest
+      - name: Play 16 color-swapped games at 250ms and 400ms
+        run: python3 .github/scripts/connect5_gauntlet.py --budgets 250 400
+      - name: Preserve the complete match record
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: connect5-gauntlet-results
+          path: gauntlet-results.json
+          if-no-files-found: warn
+          retention-days: 30
