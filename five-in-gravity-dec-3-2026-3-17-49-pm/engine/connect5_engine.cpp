@@ -1575,7 +1575,7 @@ public:
             }
             auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
                 Clock::now() - start_time).count();
-            int pct = (best_score < -80 || flipped) ? 88 : 78;
+            int pct = (best_score < -80 || flipped) ? 94 : 92;
             if (elapsed * 100 >= budget_ms * pct && d >= 6) {
                 break;
             }
