@@ -252,8 +252,8 @@ public:
     inline bool probe(uint64_t key, int ply, int8_t& out_depth, int32_t& out_score, uint8_t& out_bound, uint8_t& out_move) const {
         const TTBucket& bucket = buckets_[key & mask_];
         for (int i = 0; i < 4; ++i) {
-            uint64_t d = bucket.slots[i].data;
-            uint64_t kx = bucket.slots[i].key_xor;
+            uint64_t kx = __atomic_load_n(&bucket.slots[i].key_xor, __ATOMIC_ACQUIRE);
+            uint64_t d = __atomic_load_n(&bucket.slots[i].data, __ATOMIC_RELAXED);
             if ((kx ^ d) == key) {
                 uint8_t g = 0;
                 unpack_tt_data(d, out_score, out_depth, out_bound, g, out_move);
@@ -275,8 +275,8 @@ public:
         int replace_idx = 0;
         int worst_value = 1000000;
         for (int i = 0; i < 4; ++i) {
-            uint64_t d = bucket.slots[i].data;
-            uint64_t kx = bucket.slots[i].key_xor;
+            uint64_t kx = __atomic_load_n(&bucket.slots[i].key_xor, __ATOMIC_ACQUIRE);
+            uint64_t d = __atomic_load_n(&bucket.slots[i].data, __ATOMIC_RELAXED);
             if ((kx ^ d) == key) {
                 int32_t es = 0;
                 int8_t ed = 0;
@@ -304,8 +304,8 @@ public:
             }
         }
         uint64_t nd = pack_tt_data(stored_score, depth, bound, gen_, best_move);
-        bucket.slots[replace_idx].data = nd;
-        bucket.slots[replace_idx].key_xor = key ^ nd;
+        __atomic_store_n(&bucket.slots[replace_idx].data, nd, __ATOMIC_RELAXED);
+        __atomic_store_n(&bucket.slots[replace_idx].key_xor, key ^ nd, __ATOMIC_RELEASE);
     }
 
 private:
