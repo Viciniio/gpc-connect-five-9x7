@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 BOOK = ROOT / "five-in-gravity-dec-3-2026-3-17-49-pm" / "engine" / "opening_book.txt"
-POSITIONS = ("222", "323", "344", "424")
+POSITIONS = ("444", "434", "424", "333", "344", "323", "224", "233")
 
 
 def main():
