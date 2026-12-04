@@ -156,9 +156,16 @@ def main():
     book_path = ROOT / NEW_DIR / "engine" / "opening_book.txt"
     book_lines = [line for line in book_path.read_text(encoding="utf-8").splitlines() if line.strip() and not line.startswith("#")]
     book_sha256 = hashlib.sha256(book_path.read_bytes()).hexdigest()
+    reply_keys = {"444", "434", "424", "333", "344", "323", "224", "233"}
+    deepened_replies = {
+        line.split()[0]: line.split()[1:]
+        for line in book_lines
+        if line.split()[0] in reply_keys
+    }
     report = {
         "new_version": NEW_DIR, "opponent_version": OLD_DIR,
         "new_book_entries": len(book_lines), "new_book_sha256": book_sha256,
+        "deepened_second_player_replies": deepened_replies,
         "match_config": {
             "threads": 4, "tt_mb": 64, "budgets_ms": args.budgets,
             "paired_openings": [list(opening) for opening in OPENINGS],
@@ -166,6 +173,7 @@ def main():
         "results": [],
     }
     print(f"NEW_BOOK entries={len(book_lines)} sha256={book_sha256}", flush=True)
+    print("SECOND_PLAYER_BOOK " + json.dumps(deepened_replies, sort_keys=True), flush=True)
     output = ROOT / args.output
     failed = False
 
