@@ -23,6 +23,8 @@ jobs:
       - name: Search each opening with a deeper budget
         run: |
           C5_THREADS=4 C5_TT_MB=64 .gauntlet-build/connect5-new --genbook five-in-gravity-dec-3-2026-3-17-49-pm/engine/opening_book.txt 5000
+      - name: Add deeper replies for tested openings
+        run: C5_THREADS=4 C5_TT_MB=64 python3 .github/scripts/deepen_book_replies.py --ms 5000
       - name: Commit the regenerated Dec 3 book to this branch
         run: |
           git config user.name "github-actions[bot]"
