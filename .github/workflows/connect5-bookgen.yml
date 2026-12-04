@@ -1,0 +1,36 @@
+name: Deepen Dec 3 Connect-5 opening book
+
+on:
+  push:
+    branches:
+      - codex/connect5-16-wins
+    paths:
+      - ".github/workflows/connect5-bookgen.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile the Dec 3 engine
+        run: |
+          mkdir -p .gauntlet-build
+          g++ -O3 -DNDEBUG -std=c++17 -pthread five-in-gravity-dec-3-2026-3-17-49-pm/engine/connect5_engine.cpp -o .gauntlet-build/connect5-new
+      - name: Search each opening with a deeper budget
+        run: |
+          C5_THREADS=4 C5_TT_MB=64 .gauntlet-build/connect5-new --genbook five-in-gravity-dec-3-2026-3-17-49-pm/engine/opening_book.txt 5000
+      - name: Commit the regenerated Dec 3 book to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add five-in-gravity-dec-3-2026-3-17-49-pm/engine/opening_book.txt
+          if git diff --cached --quiet; then
+            echo "Generated opening book matches the current Dec 3 book."
+          else
+            git commit -m "Deepen the Dec 3 Connect-5 opening book"
+            git push origin HEAD:codex/connect5-16-wins
+          fi
