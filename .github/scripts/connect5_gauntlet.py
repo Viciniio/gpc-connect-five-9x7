@@ -159,6 +159,10 @@ def main():
     report = {
         "new_version": NEW_DIR, "opponent_version": OLD_DIR,
         "new_book_entries": len(book_lines), "new_book_sha256": book_sha256,
+        "match_config": {
+            "threads": 4, "tt_mb": 64, "budgets_ms": args.budgets,
+            "paired_openings": [list(opening) for opening in OPENINGS],
+        },
         "results": [],
     }
     print(f"NEW_BOOK entries={len(book_lines)} sha256={book_sha256}", flush=True)
