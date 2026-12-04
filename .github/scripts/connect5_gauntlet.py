@@ -152,6 +152,7 @@ def main():
     }
     report = {"new_version": NEW_DIR, "opponent_version": OLD_DIR, "results": []}
     output = ROOT / args.output
+    failed = False
 
     for budget in args.budgets:
         games = []
@@ -174,7 +175,10 @@ def main():
         print(f"SUMMARY {budget}ms: {wins} wins, {draws} draws, {losses} losses", flush=True)
         if wins != 16 or draws != 0 or losses != 0:
             print(f"FAILED 16/16 win target at {budget}ms", flush=True)
-            return 1
+            failed = True
+    if failed:
+        print("The 16/16 win target was missed at one or more budgets.", flush=True)
+        return 1
     print("PERFECT_SWEEP: Dec 3 engine won all 16 paired games at every budget.", flush=True)
     return 0
 
